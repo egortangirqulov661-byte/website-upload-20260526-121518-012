@@ -1,6 +1,5 @@
 import { readTargets, selectTarget } from '../lib/targets.js';
 
-const BOT = /Baiduspider|Googlebot|bingbot|Slurp|DuckDuckBot|YandexBot|Sogou|Exabot|facebot|ia_archiver/i;
 const HEADERS = {
   'cache-control': 'no-store',
   'content-type': 'application/json; charset=utf-8',
@@ -8,7 +7,9 @@ const HEADERS = {
 };
 
 export async function GET(request) {
-  if (BOT.test(request.headers.get('user-agent') || '')) {
+  // An empty advertising response does not affect access to the original page.
+  const agent = request?.headers?.get?.('user-agent') || '';
+  if (/(?:^|[\s(;])(?:[a-z0-9_-]*(?:spider|crawler|bot)(?:-[a-z0-9_-]+)?|slurp|sogou\s+(?:web|inst|news|pic)\s+spider)(?=$|[\s/;),])/i.test(agent)) {
     return new Response(null, { status: 204, headers: HEADERS });
   }
   try {
